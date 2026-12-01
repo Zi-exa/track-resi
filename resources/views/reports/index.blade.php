@@ -11,7 +11,12 @@
         </div>
     </div>
 
-    <section class="card stack-section">
+    @php $filterActive = request()->filled('date_from') || request()->filled('date_to') || request()->filled('status') || request()->filled('courier'); @endphp
+    <div class="filtertoggle-row">
+        <button type="button" class="button button-secondary filtertoggle {{ $filterActive ? 'has-filter' : '' }}" data-filter-toggle="reportFilter" aria-expanded="{{ $filterActive ? 'true' : 'false' }}" title="Filter"><x-icon name="filter" class="icon-18" /></button>
+    </div>
+
+    <section class="card stack-section {{ $filterActive ? '' : 'is-hidden' }}" id="reportFilter">
         <form class="filter-bar report-filter" method="GET" action="{{ route('reports.index') }}">
             <div class="field"><label for="date_from">Tanggal awal</label><input id="date_from" type="date" name="date_from" value="{{ request('date_from') }}"></div>
             <div class="field"><label for="date_to">Tanggal akhir</label><input id="date_to" type="date" name="date_to" value="{{ request('date_to') }}"></div>

@@ -164,6 +164,7 @@
                 if (!newRows || !newChips) throw new Error('markup tidak lengkap');
                 rowsBox.innerHTML = newRows.innerHTML;
                 chipsBox.innerHTML = newChips.innerHTML;
+                chipsBox.classList.remove('open');
                 if (pagerBox && newPager) pagerBox.innerHTML = newPager.innerHTML;
                 if (push) history.pushState(null, '', url);
             } catch (err) {
@@ -174,10 +175,22 @@
             }
         }
         document.addEventListener('click', e => {
-            const a = e.target.closest('#returnsChips a.chip, #returnsPager a');
+            const a = e.target.closest('#returnsChips a, #returnsPager a');
             if (!a || !a.href) return;
             e.preventDefault();
             swapReturns(a.href);
+        });
+        document.addEventListener('click', e => {
+            const fb = e.target.closest('#returnsChips .filterbtn');
+            if (fb) {
+                chipsBox.classList.toggle('open');
+                fb.setAttribute('aria-expanded', String(chipsBox.classList.contains('open')));
+                return;
+            }
+            if (!e.target.closest('#returnsChips')) chipsBox.classList.remove('open');
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') chipsBox.classList.remove('open');
         });
         const searchForm = document.querySelector('form.search');
         if (searchForm && $('#returnSearch')) {
@@ -190,6 +203,16 @@
         }
         window.addEventListener('popstate', () => swapReturns(window.location.href, false));
     }
+
+    /* ---------- Tombol filter: tampil/sembunyikan panel filter (Perlu Diperiksa & Laporan) ---------- */
+    document.addEventListener('click', e => {
+        const t = e.target.closest('[data-filter-toggle]');
+        if (!t) return;
+        const panel = document.getElementById(t.dataset.filterToggle);
+        if (!panel) return;
+        panel.classList.toggle('is-hidden');
+        t.setAttribute('aria-expanded', String(!panel.classList.contains('is-hidden')));
+    });
 
     /* ---------- Scan: overlay animasi lalu submit ---------- */
     const scanForm = $('#scanForm'), scanInput = $('#scanInput'), scanOverlay = $('#scanOverlay'), scanText = $('#scanText');

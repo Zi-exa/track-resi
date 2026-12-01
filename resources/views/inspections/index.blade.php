@@ -14,7 +14,12 @@
         <span class="pill-hint">Diurutkan agar kasus paling lama ditangani lebih dahulu</span>
     </section>
 
-    <section class="card stack-section">
+    @php $filterActive = request()->filled('sort'); @endphp
+    <div class="filtertoggle-row">
+        <button type="button" class="button button-secondary filtertoggle {{ $filterActive ? 'has-filter' : '' }}" data-filter-toggle="inspectionFilter" aria-expanded="{{ $filterActive ? 'true' : 'false' }}" title="Filter"><x-icon name="filter" class="icon-18" /></button>
+    </div>
+
+    <section class="card stack-section {{ $filterActive ? '' : 'is-hidden' }}" id="inspectionFilter">
         <form class="filter-bar inspection-filter" method="GET" action="{{ route('inspections.index') }}">
             <div class="field">
                 <label for="sort">Urutkan berdasarkan</label>

@@ -227,6 +227,20 @@
 .rtx .chip{height:40px;width:40px;padding:0}
 .rtx .tablewrap{transition:opacity .15s var(--ease)}
 .rtx .tablewrap.loading{opacity:.5;pointer-events:none}
+.rtx .filtermenu{position:relative}
+.rtx .chip.has-filter{background:var(--accent);border-color:var(--accent);color:#fff}
+.rtx .filterpanel{position:absolute;right:0;top:calc(100% + 8px);min-width:204px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(30,27,22,.16);padding:6px;z-index:50;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s var(--ease),transform .15s var(--ease),visibility .15s}
+.rtx .filtermenu.open .filterpanel{opacity:1;visibility:visible;transform:none}
+.rtx .filteropt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text);font-size:13px;font-weight:500;text-decoration:none;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.rtx .filteropt:hover{background:var(--panel2)}
+.rtx .filteropt .icon{color:var(--muted)}
+.rtx .filteropt.active{background:rgba(194,65,12,.09);color:var(--accent-dark)}
+.rtx .filteropt.active .icon{color:var(--accent)}
+.rtx .filteropt .filtercheck{margin-left:auto;color:var(--accent)}
+.rtx .filtertoggle-row{display:flex;justify-content:flex-end;margin-bottom:12px}
+.rtx .filtertoggle{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.rtx .filtertoggle.has-filter{background:var(--accent);border-color:var(--accent);color:#fff}
+.rtx .is-hidden{display:none!important}
 .rtx .field select{height:44px}
 .rtx .eyebrow{color:var(--muted);font-weight:600;letter-spacing:.01em;text-transform:none;font-size:12px}
 .rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
