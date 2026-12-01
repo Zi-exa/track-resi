@@ -223,6 +223,7 @@
 .rtx .bal{text-wrap:balance}
 .rtx .pclamp{max-width:320px}
 .rtx .filter-bar{padding:6px 2px}
+.rtx .filter-bar .field{margin-bottom:0}
 .rtx .eyebrow{color:var(--muted);font-weight:600;letter-spacing:.01em;text-transform:none;font-size:12px}
 .rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
 .rtx .detailbtn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;padding:0 10px}
