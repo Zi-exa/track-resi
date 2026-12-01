@@ -5,7 +5,7 @@
         $rate = $metrics['receive_rate'] ?? 0;
         $prioritas = ($metrics['terlambat'] ?? 0) + ($metrics['perlu_diperiksa'] ?? 0);
 
-        $toneColors = ['green' => '#4E9A6F', 'blue' => '#5E87A6', 'amber' => '#A87B2A', 'red' => '#C0453E', 'purple' => '#8A8378', 'dark' => '#6E675C'];
+        $toneColors = ['green' => '#4E9A6F', 'blue' => '#7A7264', 'amber' => '#A87B2A', 'red' => '#C0453E', 'purple' => '#8A8378', 'dark' => '#6E675C'];
         $distTotal = max(1, array_sum(array_column($distribution, 'count')));
         $cum = 0;
 

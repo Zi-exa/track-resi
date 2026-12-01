@@ -153,21 +153,28 @@
 .rtx .statuspill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:11px;font-weight:600;width:max-content;background:#fff;--dot:var(--slate)}
 .rtx .statuspill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot)}
 .rtx .s-done{color:var(--green);--dot:var(--green)}
-.rtx .s-ship{color:var(--sky);--dot:var(--sky)}
+.rtx .s-ship{color:var(--slate);--dot:var(--slate)}
 .rtx .s-late{color:var(--amber);--dot:var(--amber)}
 .rtx .s-check{color:var(--accent-dark);--dot:var(--accent)}
 .rtx .s-report{color:var(--rose);--dot:var(--rose)}
 .rtx .s-invest{color:var(--slate);--dot:var(--slate)}
 .rtx .s-lost{color:#44403c;--dot:#44403c}
 .rtx .urgency.s-done{color:var(--green)} .rtx .urgency.s-done:before{background:var(--green)}
-.rtx .urgency.s-ship{color:var(--sky)} .rtx .urgency.s-ship:before{background:var(--sky)}
+.rtx .urgency.s-ship{color:var(--slate)} .rtx .urgency.s-ship:before{background:var(--slate)}
 .rtx .urgency.s-late{color:var(--amber)} .rtx .urgency.s-late:before{background:var(--amber)}
 .rtx .urgency.s-check{color:var(--accent-dark)} .rtx .urgency.s-check:before{background:var(--accent)}
 .rtx .urgency.s-report{color:var(--rose)} .rtx .urgency.s-report:before{background:var(--rose)}
 .rtx .urgency.s-invest{color:var(--slate)} .rtx .urgency.s-invest:before{background:var(--slate)}
 .rtx .urgency.s-lost{color:#44403c} .rtx .urgency.s-lost:before{background:#44403c}
 .rtx .badge{background:transparent!important;border:1px solid var(--line);color:var(--secondary)}
-.rtx .badge-success{color:var(--green)} .rtx .badge-warning{color:var(--amber)} .rtx .badge-danger{color:var(--rose)} .rtx .badge-info{color:var(--sky)} .rtx .badge-neutral{color:var(--secondary)} .rtx .badge-dark{color:var(--text)}
+.rtx .badge-success{color:var(--green)} .rtx .badge-warning{color:var(--amber)} .rtx .badge-danger{color:var(--rose)} .rtx .badge-info{color:var(--slate)} .rtx .badge-neutral{color:var(--secondary)} .rtx .badge-dark{color:var(--text)}
+.rtx .button-primary{background:var(--accent);box-shadow:none}
+.rtx .button-primary:hover{background:var(--accent-dark)}
+.rtx .scan-btn, .rtx .quick-scan{background:var(--accent);box-shadow:none}
+.rtx .brand-mark{background:var(--text);box-shadow:none}
+.rtx input:focus, .rtx select:focus, .rtx textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
+.rtx .check-row input{accent-color:var(--accent)}
+.rtx .source-option:has(input:checked){border-color:var(--accent);background:var(--panel2);box-shadow:0 0 0 2px rgba(194,65,12,.12)}
 .rtx .detailbtn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;padding:0 10px}
 .rtx .detailbtn:hover{border-color:rgba(30,27,22,.25);background:var(--panel2)}
 .rtx .scan-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
@@ -256,7 +263,7 @@
 .rtx .toast.show{transform:none;opacity:1}
 .rtx .toast-inner{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start}
 .rtx .toast-icon{color:var(--green);margin-top:1px}
-.rtx .toast.info .toast-icon{color:var(--sky)}
+.rtx .toast.info .toast-icon{color:var(--slate)}
 .rtx .toast.alert .toast-icon{color:var(--amber)}
 .rtx .toast strong{display:block;margin-bottom:4px;font-weight:600}
 .rtx .toast span{color:var(--muted)}
