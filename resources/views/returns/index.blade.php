@@ -28,10 +28,10 @@
             <input id="returnSearch" name="search" value="{{ request('search') }}" placeholder="Cari resi, produk, atau kota" aria-label="Cari data retur" autocomplete="off">
         </form>
         <div class="chips" id="returnsChips">
-            <a class="chip {{ $activeStatus === 'all' ? 'active' : '' }}" href="{{ $chip('all') }}">Semua</a>
-            <a class="chip {{ $activeStatus === 'sudah_diterima' ? 'active' : '' }}" href="{{ $chip('sudah_diterima') }}">Diterima</a>
-            <a class="chip {{ $activeStatus === 'belum_diterima' ? 'active' : '' }}" href="{{ $chip('belum_diterima') }}">Dikirim</a>
-            <a class="chip {{ $activeStatus === $attentionKeys ? 'active' : '' }}" href="{{ $chip($attentionKeys) }}">Perlu aksi</a>
+            <a class="chip {{ $activeStatus === 'all' ? 'active' : '' }}" href="{{ $chip('all') }}" title="Semua" aria-label="Semua"><x-icon name="grid" class="icon-18" /></a>
+            <a class="chip {{ $activeStatus === 'sudah_diterima' ? 'active' : '' }}" href="{{ $chip('sudah_diterima') }}" title="Diterima" aria-label="Diterima"><x-icon name="check-circle" class="icon-18" /></a>
+            <a class="chip {{ $activeStatus === 'belum_diterima' ? 'active' : '' }}" href="{{ $chip('belum_diterima') }}" title="Dikirim" aria-label="Dikirim"><x-icon name="box" class="icon-18" /></a>
+            <a class="chip {{ $activeStatus === $attentionKeys ? 'active' : '' }}" href="{{ $chip($attentionKeys) }}" title="Perlu aksi" aria-label="Perlu aksi"><x-icon name="alert" class="icon-18" /></a>
         </div>
     </div>
 

@@ -224,7 +224,7 @@
 
 .rtx .filter-bar{padding:6px 2px}
 .rtx .filter-bar .field{margin-bottom:0}
-.rtx .chip{height:40px}
+.rtx .chip{height:40px;width:40px;padding:0}
 .rtx .tablewrap{transition:opacity .15s var(--ease)}
 .rtx .tablewrap.loading{opacity:.5;pointer-events:none}
 .rtx .field select{height:44px}
