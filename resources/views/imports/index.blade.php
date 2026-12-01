@@ -17,9 +17,9 @@
                         <p class="sub" id="fileName" style="margin-top:10px"></p>
                     </div>
                 </div>
-                @error('file')<p style="color:#dc2626;font-size:11px;margin-top:8px">{{ $message }}</p>@enderror
-                @error('files')<p style="color:#dc2626;font-size:11px;margin-top:8px">{{ $message }}</p>@enderror
-                @error('files.*')<p style="color:#dc2626;font-size:11px;margin-top:8px">{{ $message }}</p>@enderror
+                @error('file')<p style="color:#dc2626;font-size:12px;margin-top:8px">{{ $message }}</p>@enderror
+                @error('files')<p style="color:#dc2626;font-size:12px;margin-top:8px">{{ $message }}</p>@enderror
+                @error('files.*')<p style="color:#dc2626;font-size:12px;margin-top:8px">{{ $message }}</p>@enderror
                 <button class="primary wide" type="submit" style="margin-top:14px">Tampilkan preview <x-icon name="arrow-right" class="icon-16" /></button>
             </form>
             <div class="card progresspanel" id="progressPanel">
@@ -36,7 +36,7 @@
                 <div class="activity"><i class="adot" style="background:#38bdf8"></i><div><strong>Periksa preview</strong><p>ID panjang &amp; tanggal DD/MM/YYYY dinormalisasi otomatis.</p></div></div>
                 <div class="activity"><i class="adot" style="background:#10b981"></i><div><strong>Konfirmasi simpan</strong><p>Resi duplikat dilewati otomatis.</p></div></div>
             </div>
-            <p class="sub" style="margin-top:16px;font-size:10px">Jalur A = menu <strong>Pesanan Dibatalkan</strong> · Jalur B = menu <strong>Barang/Dana Dikembalikan</strong> di Seller Center.</p>
+            <p class="sub" style="margin-top:16px;font-size:12px">Jalur A = menu <strong>Pesanan Dibatalkan</strong> · Jalur B = menu <strong>Barang/Dana Dikembalikan</strong> di Seller Center.</p>
         </article>
     </div>
 

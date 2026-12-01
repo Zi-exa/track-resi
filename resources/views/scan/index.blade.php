@@ -10,7 +10,7 @@
             <form id="scanForm" action="{{ route('scan.lookup') }}" method="POST" style="margin-top:20px">
                 @csrf
                 <input class="big-input" id="scanInput" name="tracking_number" value="{{ old('tracking_number', session('scan_missing')) }}" placeholder="Contoh: JX0284916732" autocomplete="off" required autofocus>
-                @error('tracking_number')<p style="color:#dc2626;font-size:11px;margin-top:6px">{{ $message }}</p>@enderror
+                @error('tracking_number')<p style="color:#dc2626;font-size:12px;margin-top:6px">{{ $message }}</p>@enderror
                 <div class="scan-actions">
                     <button class="primary" id="scanBtn" type="submit"><x-icon name="scan" class="icon-16" />Scan / Cari Paket</button>
                     <button class="secondary" id="cameraBtn" type="button"><x-icon name="camera" class="icon-16" />Scan pakai kamera</button>
