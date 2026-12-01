@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ReturnStatus;
 use App\Models\AppSetting;
+use App\Models\Order;
 use App\Models\ReturnDeadline;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -18,16 +20,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Admin Emza',
-            'email' => 'admin@emza.test',
-            'password' => Hash::make('password'),
-        ]);
+        // Akun default berkata sandi dikenal hanya boleh dibuat di lingkungan
+        // lokal. Di produksi, admin hanya dibuat bila ADMIN_PASSWORD diisi
+        // secara eksplisit di .env server.
+        $adminPassword = env('ADMIN_PASSWORD');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (app()->environment('local') || $adminPassword) {
+            User::factory()->create([
+                'name' => 'Admin Emza',
+                'email' => env('ADMIN_EMAIL', 'admin@emza.test'),
+                'password' => Hash::make($adminPassword ?? 'password'),
+            ]);
+        }
+
+        if (app()->environment('local')) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ]);
+        }
 
         $deadlines = [
             'Default' => 10,
@@ -56,7 +67,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedSampleReturns(): void
     {
-        if (\App\Models\Order::query()->exists()) {
+        if (Order::query()->exists()) {
             return;
         }
 
@@ -68,7 +79,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($samples as $s) {
-            $order = \App\Models\Order::query()->create([
+            $order = Order::query()->create([
                 'order_number' => $s['order'],
                 'product_name' => $s['product'],
                 'variation' => $s['variation'],
@@ -85,7 +96,7 @@ class DatabaseSeeder extends Seeder
                 'tiktok_return_type' => ($s['refund_only'] ?? false) ? 'Refund only' : 'Return and refund',
                 'tiktok_status' => 'Dibatalkan',
                 'return_reason' => 'Pengiriman paket gagal',
-                'status' => ($s['refund_only'] ?? false) ? \App\Enums\ReturnStatus::NO_PHYSICAL_RETURN->value : \App\Enums\ReturnStatus::PENDING->value,
+                'status' => ($s['refund_only'] ?? false) ? ReturnStatus::NO_PHYSICAL_RETURN->value : ReturnStatus::PENDING->value,
             ]);
         }
     }

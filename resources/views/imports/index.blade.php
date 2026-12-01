@@ -1,41 +1,63 @@
 <x-layout title="Import Data">
-    <div class="page-heading"><p class="eyebrow">Sumber data TikTok Shop</p><h1>Import data retur</h1><p>Upload 1 atau 2 file sekaligus — sistem deteksi otomatis Jalur A / B tanpa pilih manual.</p></div>
-
-    <div class="import-layout">
-        <section class="card import-card">
-            <form action="{{ route('imports.preview') }}" method="POST" enctype="multipart/form-data" class="stack-form">
-                @csrf
-                <div class="upload-zone">
-                    <span class="upload-icon">⇧</span>
-                    <strong>Drag &amp; drop atau klik untuk pilih file</strong>
-                    <p>Bisa pilih 2 file sekaligus (Jalur A + Jalur B) · Format .xlsx / .csv · Maks 10 MB/file</p>
-                    <input type="file" name="files[]" accept=".xlsx,.csv" multiple required>
-                </div>
-                <div class="jalur-hints">
-                    <div class="jalur-hint"><span class="source-icon source-icon-blue">A</span><div><strong>Jalur A · Gagal Kirim</strong><p>Resi JY · terdeteksi dari <code>Cancelation/Return Type</code></p></div></div>
-                    <div class="jalur-hint"><span class="source-icon source-icon-purple">B</span><div><strong>Jalur B · Refund</strong><p>Resi JX · terdeteksi dari <code>Return Logistics Tracking ID</code></p></div></div>
-                </div>
-                <p class="file-note">Tidak perlu pilih radio lagi — deteksi otomatis via header file.</p>
-                @error('file')<p class="field-error">{{ $message }}</p>@enderror
-                @error('files')<p class="field-error">{{ $message }}</p>@enderror
-                @error('files.*')<p class="field-error">{{ $message }}</p>@enderror
-                <button class="button button-primary" type="submit">Tampilkan preview →</button>
-                <p class="file-note file-note-dark">Hari tanpa retur? Tidak perlu ekspor — skip saja, dashboard tetap hitung data lama.</p>
-            </form>
-        </section>
-
-        <aside class="card import-guide">
-            <div class="card-header"><div><h2>Sebelum import</h2><p>Checklist data yang aman</p></div></div>
-            <ol><li><span>1</span><p><strong>Upload langsung</strong>Pilih 1 file atau 2 file A+B sekaligus, deteksi jalan otomatis.</p></li><li><span>2</span><p><strong>Periksa preview</strong>ID panjang & tanggal DD/MM/YYYY dinormalisasi otomatis.</p></li><li><span>3</span><p><strong>Konfirmasi simpan</strong>Resi duplikat dilewati, baris Refund only jadi Selesai Tanpa Retur Fisik.</p></li></ol>
-            <div class="info-note"><span>i</span><p>Jika header tidak dikenali, cek apakah file benar ekspor Seller Center (bukan Semua Pesanan). Jalur A = menu <strong>Pesanan Dibatalkan</strong>, Jalur B = menu <strong>Barang/Dana Dikembalikan</strong>.</p></div>
-        </aside>
+    <div class="pagehead">
+        <div><h1>Import Data</h1><p class="sub">Tambahkan data retur dari lembar kerja TikTok Shop.</p></div>
     </div>
 
-    <section class="card table-card">
-        <div class="card-header"><div><h2>Riwayat import</h2><p>10 aktivitas import terakhir</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>File</th><th>Jalur</th><th>Total</th><th>Berhasil</th><th>Dilewati</th><th>Waktu</th></tr></thead><tbody>
-        @forelse($imports as $import)<tr><td class="table-title-cell" title="{{ $import->filename }}">{{ $import->filename }}<small>{{ $import->user->name }}</small></td><td>@if($import->source === 'gagal_kirim') Gagal Kirim @elseif($import->source === 'refund') Refund @elseif($import->source === 'mixed') Campuran A+B @else {{ ucfirst($import->source) }} @endif</td><td>{{ $import->total_rows }}</td><td><span class="badge badge-success">{{ $import->success_rows }}</span></td><td>{{ $import->failed_rows }}</td><td>{{ $import->imported_at->translatedFormat('d M Y, H:i') }}</td></tr>
-        @empty<tr><td colspan="6"><div class="empty-state"><span>⇧</span><strong>Belum ada riwayat import</strong><p>Aktivitas import akan muncul di sini.</p></div></td></tr>@endforelse
-        </tbody></table></div>
-    </section>
+    <div class="scan-layout">
+        <div>
+            <form id="importForm" action="{{ route('imports.preview') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="dropzone" id="dropzone">
+                    <div>
+                        <div class="dropicon"><x-icon name="file-up" /></div>
+                        <h3>Tarik file ke sini atau klik untuk pilih</h3>
+                        <p>Bisa 2 file sekaligus (Jalur A + Jalur B) · Format .xlsx / .csv · Maks 10 MB per file</p>
+                        <input type="file" id="fileInput" name="files[]" accept=".xlsx,.csv" multiple class="hidden">
+                        <span class="secondary" id="fileBtn" style="margin-top:18px;display:inline-flex">Pilih file</span>
+                        <p class="sub" id="fileName" style="margin-top:10px"></p>
+                    </div>
+                </div>
+                @error('file')<p style="color:#dc2626;font-size:11px;margin-top:8px">{{ $message }}</p>@enderror
+                @error('files')<p style="color:#dc2626;font-size:11px;margin-top:8px">{{ $message }}</p>@enderror
+                @error('files.*')<p style="color:#dc2626;font-size:11px;margin-top:8px">{{ $message }}</p>@enderror
+                <button class="primary wide" type="submit" style="margin-top:14px">Tampilkan preview <x-icon name="arrow-right" class="icon-16" /></button>
+            </form>
+            <div class="card progresspanel" id="progressPanel">
+                <b id="progressText">Menyiapkan file…</b>
+                <div class="progressbar"><div class="progressfill" id="progressFill"></div></div>
+                <div class="progressmeta"><span id="progressFile">—</span><span id="progressPct">0%</span></div>
+            </div>
+        </div>
+
+        <article class="card panel">
+            <div class="panelhead"><h2>Sebelum import</h2><span>Checklist</span></div>
+            <div class="timeline-list">
+                <div class="activity"><i class="adot" style="background:#6366f1"></i><div><strong>Upload langsung</strong><p>Pilih 1 file atau 2 file A+B sekaligus, deteksi jalur otomatis.</p></div></div>
+                <div class="activity"><i class="adot" style="background:#38bdf8"></i><div><strong>Periksa preview</strong><p>ID panjang &amp; tanggal DD/MM/YYYY dinormalisasi otomatis.</p></div></div>
+                <div class="activity"><i class="adot" style="background:#10b981"></i><div><strong>Konfirmasi simpan</strong><p>Resi duplikat dilewati otomatis.</p></div></div>
+            </div>
+            <p class="sub" style="margin-top:16px;font-size:10px">Jalur A = menu <strong>Pesanan Dibatalkan</strong> · Jalur B = menu <strong>Barang/Dana Dikembalikan</strong> di Seller Center.</p>
+        </article>
+    </div>
+
+    <article class="card preview" style="margin-top:20px">
+        <div class="panelhead"><h2>Riwayat import</h2><span>10 terakhir</span></div>
+        <table>
+            <thead><tr><th>File</th><th>Jalur</th><th>Total</th><th>Berhasil</th><th>Dilewati</th><th>Waktu</th></tr></thead>
+            <tbody>
+                @forelse($imports as $import)
+                    <tr>
+                        <td title="{{ $import->filename }}">{{ \Illuminate\Support\Str::limit($import->filename, 32) }}<br><span class="sub">{{ $import->user?->name }}</span></td>
+                        <td>@if($import->source === 'gagal_kirim') Gagal Kirim @elseif($import->source === 'refund') Refund @elseif($import->source === 'mixed') Campuran A+B @else {{ ucfirst($import->source) }} @endif</td>
+                        <td>{{ $import->total_rows }}</td>
+                        <td>{{ $import->success_rows }}</td>
+                        <td>{{ $import->failed_rows }}</td>
+                        <td>{{ $import->imported_at?->translatedFormat('d M Y, H:i') }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" style="text-align:center;color:var(--muted)">Belum ada riwayat import.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </article>
 </x-layout>

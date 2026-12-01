@@ -1,205 +1,164 @@
 <x-layout title="Dashboard">
     @php
-        $rate = $metrics['receive_rate'] ?? 0;
-        $unfinished = ($metrics['belum_diterima'] ?? 0) + ($metrics['terlambat'] ?? 0) + ($metrics['perlu_diperiksa'] ?? 0) + ($metrics['perlu_dilaporkan'] ?? 0);
+        $hour = (int) now()->format('H');
+        $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 19 ? 'Selamat sore' : 'Selamat malam'));
+        $firstName = explode(' ', trim(auth()->user()->name ?? 'Admin'))[0];
         $attention = $metrics['attention'] ?? 0;
-        $focusCount = $attention + ($metrics['dalam_investigasi'] ?? 0);
+        $total = $metrics['total'] ?? 0;
+        $rate = $metrics['receive_rate'] ?? 0;
+        $prioritas = ($metrics['terlambat'] ?? 0) + ($metrics['perlu_diperiksa'] ?? 0);
+
+        $toneColors = ['green' => '#10B981', 'blue' => '#38BDF8', 'amber' => '#F59E0B', 'red' => '#F43F5E', 'purple' => '#8B5CF6', 'dark' => '#64748B'];
+        $distTotal = max(1, array_sum(array_column($distribution, 'count')));
+        $cum = 0;
+
+        $spark = function (array $vals, $w = 100, $h = 35, $pad = 3) {
+            $n = count($vals);
+            if ($n === 0) return '';
+            $max = max($vals); $min = min($vals); $span = max(1, $max - $min);
+            $pts = [];
+            foreach ($vals as $i => $v) {
+                $x = $pad + ($w - 2 * $pad) * ($n > 1 ? $i / ($n - 1) : 0.5);
+                $y = $h - $pad - ($h - 2 * $pad) * (($v - $min) / $span);
+                $pts[] = round($x, 1).' '.round($y, 1);
+            }
+            return 'M'.implode(' L', $pts);
+        };
+        $masukSeries = array_column($trend, 'masuk');
+        $diterimaSeries = array_column($trend, 'diterima');
+        $backlogSeries = array_map(fn ($m, $d) => max(0, $m - $d), $masukSeries, $diterimaSeries);
+        $week7 = array_slice($trend, -7);
+        $week7Total = array_sum(array_column($week7, 'diterima'));
+
+        $actMeta = [
+            'sudah_diterima' => ['Paket diterima gudang', '#10b981'],
+            'belum_diterima' => ['Retur baru tercatat', '#6366f1'],
+            'terlambat' => ['Paket terlambat', '#f59e0b'],
+            'perlu_diperiksa' => ['Perlu diperiksa', '#ea580c'],
+            'perlu_dilaporkan' => ['Perlu dilaporkan ke kurir', '#f43f5e'],
+            'dalam_investigasi' => ['Investigasi kurir berjalan', '#8b5cf6'],
+            'hilang' => ['Paket dinyatakan hilang', '#64748b'],
+            'tidak_dikenali' => ['Resi tidak dikenali', '#64748b'],
+            'selesai_tanpa_retur_fisik' => ['Retur selesai tanpa fisik', '#10b981'],
+        ];
+        $urgMeta = [
+            'terlambat' => ['Prioritas', 's-report'],
+            'perlu_dilaporkan' => ['Segera', 's-report'],
+            'perlu_diperiksa' => ['Periksa', 's-check'],
+            'dalam_investigasi' => ['Pantau', 's-invest'],
+            'belum_diterima' => ['Cek', 's-late'],
+        ];
     @endphp
 
-    {{-- HERO --}}
-    <section class="dash-hero">
-        <div class="dash-hero-bg" aria-hidden="true"></div>
-        <div class="dash-hero-main">
-            <h1>Semua retur terkendali dalam satu layar.</h1>
-            <p class="dash-hero-sub">Pantau paket masuk real-time, kejar status tertunda, dan selesaikan claim kurir tanpa hambatan.</p>
-            <div class="dash-hero-meta">
-                <div><span>Diterima Hari Ini</span><strong>{{ number_format($metrics['today_received']) }}</strong></div>
-                <div><span>Retur 7 Hari</span><strong>{{ number_format($metrics['week_returns']) }}</strong></div>
-                <div><span>Butuh Tindakan</span><strong class="amber">{{ number_format($attention) }} <small style="font-size:12px;font-weight:500">paket</small></strong></div>
-            </div>
-            <div class="heading-actions dash-hero-actions">
-                <a class="button button-hero-primary" href="{{ route('scan.index') }}">＋ Scan Paket Masuk</a>
-                <a class="button button-hero-ghost" href="{{ route('imports.index') }}">⇧ Import TikTok</a>
-                <a class="button button-hero-ghost" href="{{ route('reports.index') }}">▥ Laporan</a>
-            </div>
-        </div>
-    </section>
+    <div class="greeting reveal">
+        <p>{{ now()->translatedFormat('l, d F Y') }}</p>
+        <h1 class="gradient-text">{{ $greeting }}, {{ $firstName }}.</h1>
+        <p>Ada {{ number_format($attention) }} paket yang membutuhkan perhatianmu hari ini.</p>
+    </div>
 
-    {{-- KPI --}}
-    <section class="kpi-grid" aria-label="Indikator utama">
-        <a class="kpi-card" href="{{ route('returns.index') }}">
-            <div class="kpi-top"><span class="kpi-label">Total Retur Aktif</span><span class="kpi-ico">↩</span></div>
-            <strong>{{ number_format($metrics['total']) }} <small>paket total</small></strong>
-            <span class="kpi-foot {{ $unfinished > 0 ? 'kpi-foot-amber' : '' }}">{{ $unfinished > 0 ? number_format($unfinished).' belum selesai penanganan' : 'Semua paket selesai' }}</span>
-        </a>
-        <a class="kpi-card" href="{{ route('returns.index', ['status' => 'sudah_diterima']) }}">
-            <div class="kpi-top"><span class="kpi-label">Sudah Diterima Fisik</span><span class="kpi-ico kpi-ico-green">✓</span></div>
-            <strong>{{ number_format($metrics['sudah_diterima']) }}</strong>
-            <span class="kpi-foot"><span class="kpi-pill">{{ $rate }}% tuntas</span></span>
-            <span class="kpi-foot">{{ $metrics['sudah_diterima'] > 0 ? 'Paket sudah tiba di gudang' : 'Belum ada paket tiba di gudang' }}</span>
-        </a>
-        <a class="kpi-card" href="{{ route('returns.index', ['status' => 'belum_diterima']) }}">
-            <div class="kpi-top"><span class="kpi-label">Dalam Pengiriman</span><span class="kpi-pill">On Track</span></div>
-            <strong>{{ number_format($metrics['belum_diterima']) }} <small>paket</small></strong>
-            <span class="kpi-foot">Dalam batas estimasi normal kurir</span>
-        </a>
-        <a class="kpi-card {{ $attention > 0 ? 'kpi-alert' : '' }}" href="{{ route('inspections.index') }}">
-            <div class="kpi-top"><span class="kpi-label">Perlu Penanganan Cepat</span>@if($attention > 0)<span class="kpi-pill kpi-pill-red">Kritis</span>@endif</div>
-            <strong>{{ number_format($attention) }} <small>paket tertunda</small></strong>
-            <span class="kpi-foot">{{ number_format($metrics['terlambat']) }} terlambat • {{ number_format($metrics['perlu_diperiksa']) }} perlu periksa</span>
-        </a>
-    </section>
+    <div class="kpis stagger">
+        <article class="card kpi">
+            <div class="kpi-head"><span>Total Retur</span><span class="kpi-icon" style="background:rgba(99,102,241,.12);color:#4f46e5"><x-icon name="return-package" /></span></div>
+            <div class="kpi-num count" data-target="{{ $total }}">0</div>
+            <span class="trend" style="display:flex;align-items:center;gap:4px"><x-icon name="arrow-right" class="icon-12" style="transform:rotate(-45deg)" />{{ number_format($metrics['week_returns'] ?? 0) }} retur 7 hari terakhir</span>
+            <svg class="spark" viewBox="0 0 100 35"><path stroke="#8b5cf6" d="{{ $spark($masukSeries) }}"/></svg>
+        </article>
+        <article class="card kpi">
+            <div class="kpi-head"><span>Sudah Diterima</span><span class="kpi-icon" style="background:rgba(16,185,129,.12);color:#059669"><x-icon name="check-circle" /></span></div>
+            <div class="kpi-num count" data-target="{{ $metrics['sudah_diterima'] ?? 0 }}">0</div>
+            <span class="trend">{{ $rate }}% dari total</span>
+            <svg class="spark" viewBox="0 0 100 35"><path stroke="#10b981" d="{{ $spark($diterimaSeries) }}"/></svg>
+        </article>
+        <article class="card kpi">
+            <div class="kpi-head"><span>Dalam Pengiriman</span><span class="kpi-icon" style="background:rgba(56,189,248,.12);color:#0284c7"><x-icon name="arrow-right" /></span></div>
+            <div class="kpi-num count" data-target="{{ $metrics['belum_diterima'] ?? 0 }}">0</div>
+            <span class="trend" style="color:#7dd3fc">{{ number_format($metrics['today_received'] ?? 0) }} tiba hari ini</span>
+            <svg class="spark" viewBox="0 0 100 35"><path stroke="#38bdf8" d="{{ $spark($diterimaSeries) }}"/></svg>
+        </article>
+        <article class="card kpi">
+            <div class="kpi-head"><span>Perlu Penanganan</span><span class="kpi-icon" style="background:rgba(245,158,11,.13);color:#d97706"><x-icon name="alert" /></span></div>
+            <div class="kpi-num count" data-target="{{ $attention }}">0</div>
+            <span class="trend" style="color:#fb7185">{{ number_format($prioritas) }} prioritas tinggi</span>
+            <svg class="spark" viewBox="0 0 100 35"><path stroke="#f43f5e" d="{{ $spark($backlogSeries) }}"/></svg>
+        </article>
+    </div>
 
-    {{-- STATUS PILLS --}}
-    <section class="pill-row" aria-label="Rincian status">
-        <span class="pill-caption">Status Rincian:</span>
-        <a class="pill pill-amber" href="{{ route('returns.index', ['status' => 'terlambat']) }}"><i></i>Terlambat: <strong>{{ number_format($metrics['terlambat']) }}</strong></a>
-        <a class="pill pill-orange" href="{{ route('inspections.index') }}"><i></i>Perlu Diperiksa: <strong>{{ number_format($metrics['perlu_diperiksa']) }}</strong></a>
-        <a class="pill pill-slate" href="{{ route('returns.index', ['status' => 'dalam_investigasi']) }}"><i></i>Investigasi: <strong>{{ number_format($metrics['dalam_investigasi']) }}</strong></a>
-        <a class="pill pill-slate" href="{{ route('returns.index', ['status' => 'hilang']) }}"><i></i>Hilang: <strong>{{ number_format($metrics['hilang']) }}</strong></a>
-        <span class="pill-hint">Klik badge status untuk menyaring tabel langsung</span>
-    </section>
-
-    <div class="dash-main">
-        <div class="dash-left">
-            {{-- TREN --}}
-            <section class="card trend-card">
-                <div class="card-header">
-                    <div><h2>Tren 14 Hari Terakhir</h2><p>Perbandingan paket masuk vs paket diterima per hari</p></div>
-                    <div class="legend"><span><i class="lg-blue"></i>Masuk</span><span><i class="lg-green"></i>Diterima</span></div>
-                </div>
-                <div class="trend-chart">
-                    @foreach ($trend as $row)
-                        @php $isToday = \Carbon\Carbon::parse($row['date'])->isToday(); @endphp
-                        <div class="trend-col {{ $isToday ? 'today' : '' }}" title="{{ $row['label'] }} — {{ $row['masuk'] }} masuk, {{ $row['diterima'] }} diterima">
-                            <div class="trend-bars">
-                                <div class="trend-bar-stack"><span class="trend-bar trend-masuk" style="height: {{ max(4, $row['masuk_pct']) }}%"></span></div>
-                                <div class="trend-bar-stack"><span class="trend-bar trend-diterima" style="height: {{ max(4, $row['diterima_pct']) }}%"></span></div>
-                            </div>
-                            <small>{{ \Carbon\Carbon::parse($row['date'])->format('d') }}</small>
-                        </div>
+    <div class="dash-grid">
+        <article class="card panel reveal">
+            <div class="panelhead"><h2>Komposisi Status</h2><span>{{ number_format($total) }} paket</span></div>
+            <div class="donut-layout">
+                <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Komposisi status retur">
+                    <circle cx="60" cy="60" r="45" stroke="#E9EDF5" stroke-width="18"/>
+                    @foreach($distribution as $i => $d)
+                        @php
+                            $pct = $distTotal > 0 ? ($d['count'] / $distTotal) * 100 : 0;
+                            $off = 25 - $cum;
+                            $cum += $pct;
+                        @endphp
+                        @if($pct > 0)
+                        <circle class="seg" style="--dash:{{ number_format($pct, 2, '.', '') }};--offset:{{ number_format($off, 2, '.', '') }};--delay:{{ number_format(0.08 + $i * 0.1, 2) }}s"
+                            cx="60" cy="60" r="45" pathLength="100" stroke="{{ $toneColors[$d['tone']] ?? '#64748B' }}"
+                            stroke-width="18" stroke-dasharray="{{ number_format($pct, 2, '.', '') }} 100"
+                            stroke-dashoffset="{{ number_format($off, 2, '.', '') }}" stroke-linecap="butt"/>
+                        @endif
                     @endforeach
-                </div>
-                <div class="trend-foot">
-                    <span>Maksimal: {{ $maxTrend }} paket / hari</span>
-                    <span>{{ number_format($metrics['week_received']) }} diterima dalam 7 hari terakhir</span>
-                </div>
-            </section>
-
-            {{-- PRIORITAS --}}
-            <section class="card table-card">
-                <div class="card-header">
-                    <div><h2>Prioritas Penanganan @if($urgent->count() > 0)<span class="kpi-pill kpi-pill-red" style="margin-left:6px">{{ $urgent->count() }} Perlu Respon</span>@endif</h2><p>Selesaikan urutan dari umur retur paling lama</p></div>
-                    <a class="text-link" href="{{ route('inspections.index') }}">Buka inspeksi →</a>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Resi / Kurir</th><th>Produk</th><th>Umur</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
-                        <tbody>
-                        @forelse ($urgent as $return)
-                            @php $age = $return->age_in_days ?? 0; @endphp
-                            <tr class="{{ $return->status->value === 'perlu_dilaporkan' ? 'row-urgent' : '' }}">
-                                <td>
-                                    <a class="tracking-link" href="{{ route('returns.show', $return) }}">{{ $return->tracking_number ?: 'Tanpa resi' }}</a>
-                                    <small>{{ $return->courier ?: '—' }} • {{ $return->order->order_number ?? '—' }}</small>
-                                </td>
-                                <td>{{ \Illuminate\Support\Str::limit($return->order->product_name ?? '—', 26) }}<small>{{ $return->return_date->translatedFormat('d M Y') }} • {{ $return->source_label }}</small></td>
-                                <td><span class="age-pill {{ $age > 10 ? 'age-bad' : ($age > 7 ? 'age-warn' : 'age-ok') }}">{{ $age }} hr</span></td>
-                                <td><span class="badge badge-{{ $return->status->tone() }}">{{ $return->status->label() }}</span></td>
-                                <td style="text-align:right"><a class="button button-secondary button-small" href="{{ route('returns.show', $return) }}">Proses</a></td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5"><div class="empty-state empty-inline"><span>✓</span><strong>Semua aman</strong><p>Tidak ada paket mendesak saat ini.</p></div></td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            {{-- RETUR TERBARU --}}
-            <section class="card table-card">
-                <div class="card-header">
-                    <div><h2>Retur Terbaru</h2><p>Aktivitas paket yang tercatat dari semua saluran</p></div>
-                    <a class="text-link" href="{{ route('returns.index') }}">Lihat semua →</a>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Nomor Resi</th><th>Produk</th><th>Tanggal</th><th>Status Akhir</th></tr></thead>
-                        <tbody>
-                        @forelse ($latest as $return)
-                            <tr>
-                                <td>
-                                    @if($return->tracking_number)
-                                        <a class="tracking-link" href="{{ route('returns.show', $return) }}">{{ $return->tracking_number }}</a>
-                                    @else
-                                        <span style="color:var(--muted-2);font-style:italic">Tanpa resi fisik</span>
-                                    @endif
-                                    <small>{{ $return->order->order_number ?? '' }}</small>
-                                </td>
-                                <td>{{ $return->order->product_name ?? '—' }}@if($return->order->variation)<small>({{ $return->order->variation }})</small>@endif</td>
-                                <td>{{ $return->return_date->translatedFormat('d M Y') }}</td>
-                                <td><span class="badge badge-{{ $return->status->tone() }}">{{ $return->status->label() }}</span></td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="4"><div class="empty-state"><span>↩</span><strong>Belum ada data retur</strong><p>Mulai dengan mengimpor file dari TikTok Shop.</p><a class="button button-primary button-small" href="{{ route('imports.index') }}">Import data</a></div></td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
-
-        <aside class="dash-right">
-            {{-- FOKUS --}}
-            <section class="card focus-card">
-                <div class="card-header"><div><h2>Fokus Hari Ini</h2><p>Daftar tindakan yang wajib diselesaikan</p></div><span class="focus-count">{{ $focusCount }}</span></div>
-                <div class="focus-list">
-                    <a href="{{ route('inspections.index') }}" class="focus-item">
-                        <span class="focus-ico focus-amber">!</span>
-                        <div><strong>{{ number_format($metrics['perlu_diperiksa']) }} Pemeriksaan resi</strong><p>Cek tracking yang stagnan</p></div>
-                        <span class="focus-go">›</span>
-                    </a>
-                    <a href="{{ route('returns.index', ['status' => 'perlu_dilaporkan']) }}" class="focus-item">
-                        <span class="focus-ico focus-blue">▥</span>
-                        <div><strong>{{ number_format($metrics['perlu_dilaporkan']) }} Klaim siap dibuat</strong><p>Siapkan tiket ganti rugi kurir</p></div>
-                        <span class="focus-go">›</span>
-                    </a>
-                    <a href="{{ route('returns.index', ['status' => 'dalam_investigasi']) }}" class="focus-item">
-                        <span class="focus-ico focus-blue">⌕</span>
-                        <div><strong>{{ number_format($metrics['dalam_investigasi']) }} Investigasi berjalan</strong><p>Follow-up hasil dari kurir</p></div>
-                        <span class="focus-go">›</span>
-                    </a>
-                </div>
-                <a class="button button-primary button-wide" href="{{ route('scan.index') }}"><span>Scan Paket Berikutnya</span><span>→</span></a>
-                @if (($metrics['tanpa_fisik'] ?? 0) > 0)
-                    <div class="info-note"><span>i</span><p><strong>{{ $metrics['tanpa_fisik'] }} Refund</strong> diselesaikan tanpa retur fisik (otomatis disaring dari radar fisik).</p></div>
-                @endif
-            </section>
-
-            {{-- DISTRIBUSI --}}
-            <section class="card mini-card">
-                <div class="card-header"><div><h2>Distribusi Jalur Retur</h2><p>Asal paket &amp; beban pengiriman</p></div></div>
-                <div class="mini-body">
-                    @foreach ($sources as $s)
-                        <div class="source-row">
-                            <div class="source-head"><strong>{{ $s['label'] }}</strong><span>{{ number_format($s['count']) }} <small>({{ $s['pct'] }}%)</small></span></div>
-                            <div class="bar"><span class="bar-{{ $s['tone'] }}" style="width: {{ $s['pct'] }}%"></span></div>
-                            <small>{{ $s['desc'] }}</small>
-                        </div>
-                    @endforeach
-                    <div style="border-top:1px solid var(--line-soft);padding-top:12px">
-                        <div class="source-head"><strong style="font-size:12px">Ekspedisi Teratas</strong><span class="text-link" style="font-size:12px">100% Volume</span></div>
-                        @forelse ($topCouriers as $c)
-                            <div class="courier-chip" style="margin-top:8px">
-                                <div><span class="courier-mark">J&amp;T</span><strong>{{ $c->courier }}</strong></div>
-                                <strong>{{ number_format($c->aggregate) }} Paket</strong>
-                            </div>
-                        @empty
-                            <p class="muted-small">Belum ada data kurir.</p>
-                        @endforelse
+                    <text class="donut-total" x="60" y="58" text-anchor="middle">{{ number_format($total) }}</text>
+                    <text class="donut-unit" x="60" y="72" text-anchor="middle">paket</text>
+                </svg>
+                <div class="legend">
+                    @foreach($distribution as $d)
+                    <div class="legend-row">
+                        <span class="legend-key"><i style="background:{{ $toneColors[$d['tone']] ?? '#64748B' }}"></i>{{ $d['label'] }}</span>
+                        <b>{{ number_format($d['count']) }}</b>
                     </div>
+                    @endforeach
                 </div>
-            </section>
-        </aside>
+            </div>
+        </article>
+        <article class="card panel reveal">
+            <div class="panelhead"><h2>Paket diterima 7 hari terakhir</h2><span>{{ number_format($week7Total) }} paket</span></div>
+            <div class="bars">
+                @foreach($week7 as $i => $row)
+                <div class="barcol">
+                    <div class="bar" style="--h:{{ $row['diterima_pct'] }}%;--delay:{{ number_format(0.1 + $i * 0.1, 1) }}s" title="{{ $row['diterima'] }} paket"></div>
+                    <small>{{ $row['day'] }}</small>
+                </div>
+                @endforeach
+            </div>
+        </article>
+    </div>
+
+    <div class="lower-grid">
+        <article class="card panel reveal">
+            <div class="panelhead"><h2>Perlu perhatian</h2><a href="{{ route('inspections.index') }}" style="font-size:10px;color:var(--muted)">Lihat semua</a></div>
+            <div class="attention">
+                @forelse($urgent as $r)
+                    @php [$ulabel, $uclass] = $urgMeta[$r->status->value] ?? ['Cek', 's-late']; @endphp
+                    <a class="attention-item" href="{{ route('returns.show', $r) }}">
+                        <div class="att-main">
+                            <strong>{{ $r->tracking_number }} · {{ $r->courier ?: 'Kurir' }}</strong>
+                            <span>{{ $r->status->label() }} · {{ $r->region ?: '—' }}</span>
+                        </div>
+                        <span class="urgency {{ $uclass }}">{{ $ulabel }}</span>
+                    </a>
+                @empty
+                    <p class="sub">Tidak ada paket yang butuh perhatian. Semua terkendali.</p>
+                @endforelse
+            </div>
+        </article>
+        <article class="card panel reveal">
+            <div class="panelhead"><h2>Aktivitas terbaru</h2><span>Live</span></div>
+            <div class="timeline-list">
+                @forelse($latest as $r)
+                    @php [$alabel, $acolor] = $actMeta[$r->status->value] ?? ['Retur tercatat', '#6366f1']; @endphp
+                    <div class="activity">
+                        <i class="adot" style="background:{{ $acolor }}"></i>
+                        <div><strong>{{ $alabel }}</strong><p>{{ $r->tracking_number }} · {{ $r->updated_at?->diffForHumans() }}</p></div>
+                    </div>
+                @empty
+                    <p class="sub">Belum ada aktivitas.</p>
+                @endforelse
+            </div>
+        </article>
     </div>
 </x-layout>

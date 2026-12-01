@@ -1,71 +1,117 @@
 <x-layout title="Data Retur">
     @php
-        $pillTone = [
-            'belum_diterima' => 'pill-slate',
-            'terlambat' => 'pill-amber',
-            'perlu_diperiksa' => 'pill-orange',
-            'perlu_dilaporkan' => 'pill-orange',
-            'dalam_investigasi' => 'pill-slate',
-            'sudah_diterima' => 'pill-slate',
-            'hilang' => 'pill-slate',
+        $pillClass = [
+            'sudah_diterima' => 's-done',
+            'selesai_tanpa_retur_fisik' => 's-done',
+            'belum_diterima' => 's-ship',
+            'terlambat' => 's-late',
+            'perlu_diperiksa' => 's-check',
+            'perlu_dilaporkan' => 's-report',
+            'dalam_investigasi' => 's-invest',
+            'hilang' => 's-lost',
+            'tidak_dikenali' => 's-lost',
         ];
-        $pillKeys = ['belum_diterima', 'terlambat', 'perlu_diperiksa', 'perlu_dilaporkan', 'dalam_investigasi', 'sudah_diterima', 'hilang'];
+        $activeStatus = request('status', 'all');
+        $attentionKeys = 'terlambat,perlu_diperiksa,perlu_dilaporkan,dalam_investigasi,hilang';
+        $chip = fn ($key) => route('returns.index', array_merge(request()->except(['status', 'page']), $key === 'all' ? [] : ['status' => $key]));
     @endphp
 
-    <div class="page-heading page-heading-actions">
-        <div><p class="eyebrow">Monitoring paket</p><h1>Data retur</h1><p>Cari, filter, dan tindak lanjuti seluruh retur TikTok Shop.</p></div>
-        <a class="button button-primary" href="{{ route('imports.index') }}">⇧ Import data</a>
+    <div class="pagehead">
+        <div><h1>Data Retur</h1><p class="sub">Pantau, periksa, dan tindak lanjuti setiap paket.</p></div>
+        <a class="secondary" href="{{ route('reports.csv') }}" style="text-decoration:none"><x-icon name="download" class="icon-16" />Ekspor CSV</a>
     </div>
 
-    <section class="pill-row" aria-label="Filter cepat status">
-        <span class="pill-caption">Status:</span>
-        <a class="pill {{ request('status') ? 'pill-slate' : 'pill-amber' }}" href="{{ route('returns.index', request()->except('status')) }}">Semua</a>
-        @foreach($pillKeys as $key)
-            <a class="pill {{ request('status') === $key ? 'pill-amber' : ($pillTone[$key] ?? 'pill-slate') }}" href="{{ route('returns.index', array_merge(request()->except('status'), ['status' => $key])) }}"><i></i>{{ $statuses[$key] ?? $key }}</a>
-        @endforeach
-    </section>
-
-    <section class="card stack-section">
-        <form class="filter-bar" method="GET" action="{{ route('returns.index') }}">
+    <div class="toolbar">
+        <form class="search" method="GET" action="{{ route('returns.index') }}" role="search">
             @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
-            <div class="field search-input"><label for="search">Pencarian</label><input id="search" name="search" value="{{ request('search') }}" placeholder="Resi, Order ID, atau produk"></div>
-            <div class="field"><label for="source">Jalur retur</label><select id="source" name="source"><option value="">Retur fisik</option><option value="gagal_kirim" @selected(request('source') === 'gagal_kirim')>Gagal Kirim</option><option value="refund_delivered" @selected(request('source') === 'refund_delivered')>Refund Setelah Diterima</option><option value="refund_no_physical" @selected(request('source') === 'refund_no_physical')>Tanpa Retur Fisik</option></select></div>
-            <div class="field"><label for="courier">Kurir</label><select id="courier" name="courier"><option value="">Semua kurir</option>@foreach($couriers as $courier)<option value="{{ $courier }}" @selected(request('courier') === $courier)>{{ $courier }}</option>@endforeach</select></div>
-            <div class="field"><label for="date">Tanggal retur</label><input id="date" type="date" name="date" value="{{ request('date') }}"></div>
-            <button class="button button-secondary" type="submit">Terapkan</button>
+            <x-icon name="search" class="icon-16" />
+            <input id="returnSearch" name="search" value="{{ request('search') }}" placeholder="Cari resi, produk, atau kota" aria-label="Cari data retur" autocomplete="off">
         </form>
-    </section>
-
-    <section class="card table-card">
-        <div class="card-header"><div><h2>Daftar retur</h2><p>{{ $returns->total() }} data ditemukan</p></div>@if(request()->hasAny(['search','status','source','courier','date']))<a class="text-link" href="{{ route('returns.index') }}">Reset filter</a>@endif</div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Resi / Order</th><th>Produk</th><th>Jalur &amp; Kurir</th><th>Tanggal Retur</th><th>Umur</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
-                <tbody>
-                @forelse($returns as $return)
-                    @php $age = $return->age_in_days; @endphp
-                    <tr>
-                        <td><a class="tracking-link" href="{{ route('returns.show', $return) }}">{{ $return->tracking_number ?: 'Tanpa resi' }}</a><small>{{ $return->order->order_number }}</small></td>
-                        <td>{{ $return->order->product_name }}<small>{{ $return->order->variation ?: '—' }} · {{ $return->order->quantity }} pcs</small></td>
-                        <td>{{ $return->source_label }}<small>{{ $return->courier ?: 'Kurir tidak tersedia' }}</small></td>
-                        <td>{{ $return->return_date->translatedFormat('d M Y') }}<small>{{ $return->return_date->format('H:i') }}</small></td>
-                        <td>@if($age !== null)<span class="age-pill {{ $age > 10 ? 'age-bad' : ($age > 7 ? 'age-warn' : 'age-ok') }}">{{ $age }} hr</span>@else<span style="color:var(--muted-2)">—</span>@endif</td>
-                        <td>
-                            <div class="status-stack">
-                                <span class="badge badge-{{ $return->status->tone() }}">{{ $return->status->label() }}</span>
-                                @if(!in_array($return->courier_refund_status, [\App\Enums\CourierRefundStatus::PENDING, \App\Enums\CourierRefundStatus::NOT_APPLICABLE], true))
-                                    <small>Dana: {{ $return->courier_refund_status->label() }}</small>
-                                @endif
-                            </div>
-                        </td>
-                        <td style="text-align:right"><a class="button button-secondary button-small" href="{{ route('returns.show', $return) }}">Proses</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="7"><div class="empty-state"><span>⌕</span><strong>Data tidak ditemukan</strong><p>Coba ubah kata kunci atau filter yang digunakan.</p></div></td></tr>
-                @endforelse
-                </tbody>
-            </table>
+        <div class="chips">
+            <a class="chip {{ $activeStatus === 'all' ? 'active' : '' }}" href="{{ $chip('all') }}">Semua</a>
+            <a class="chip {{ $activeStatus === 'sudah_diterima' ? 'active' : '' }}" href="{{ $chip('sudah_diterima') }}">Diterima</a>
+            <a class="chip {{ $activeStatus === 'belum_diterima' ? 'active' : '' }}" href="{{ $chip('belum_diterima') }}">Dikirim</a>
+            <a class="chip {{ $activeStatus === $attentionKeys ? 'active' : '' }}" href="{{ $chip($attentionKeys) }}">Perlu aksi</a>
         </div>
-        @if($returns->hasPages())<div class="pagination-wrap"><span>Halaman {{ $returns->currentPage() }} dari {{ $returns->lastPage() }}</span><div class="button-row">@if($returns->onFirstPage())<span class="button button-secondary" style="opacity:.45">← Sebelumnya</span>@else<a class="button button-secondary" href="{{ $returns->previousPageUrl() }}">← Sebelumnya</a>@endif @if($returns->hasMorePages())<a class="button button-secondary" href="{{ $returns->nextPageUrl() }}">Berikutnya →</a>@endif</div></div>@endif
-    </section>
+    </div>
+
+    <div class="card tablewrap">
+        <div class="tablehead"><span>Resi</span><span>Produk</span><span>Kurir</span><span>Kota</span><span>Tgl. Retur</span><span>Status</span><span></span></div>
+        <div id="rows">
+            @forelse($returns as $r)
+                @php
+                    $rowData = [
+                        'id' => $r->id,
+                        'resi' => $r->tracking_number,
+                        'product' => $r->order?->product_name ?: '—',
+                        'sku' => $r->order?->order_number ?: '—',
+                        'courier' => $r->courier ?: '—',
+                        'region' => $r->region ?: '—',
+                        'status' => $r->status->value,
+                        'statusLabel' => $r->status->label(),
+                        'pill' => $pillClass[$r->status->value] ?? 's-lost',
+                        'returnDate' => $r->return_date?->translatedFormat('d M Y') ?: '—',
+                        'receivedAt' => $r->received_at?->translatedFormat('d M Y, H:i'),
+                        'reportedAt' => $r->reported_at?->translatedFormat('d M Y, H:i'),
+                        'canReceive' => !$r->received_at && !$r->lost_confirmed_at,
+                        'showUrl' => route('returns.show', $r),
+                        'actionUrl' => route('returns.manual-action', $r),
+                    ];
+                @endphp
+                <div class="trow" data-row='@json($rowData)'>
+                    <button class="resi" type="button" data-copy="{{ $r->tracking_number }}" title="Salin resi">{{ $r->tracking_number }}</button>
+                    <div class="product"><strong>{{ $r->order?->product_name ?: '—' }}</strong><span>{{ $r->order?->order_number ?: '' }}</span></div>
+                    <span class="courier">{{ $r->courier ?: '—' }}</span>
+                    <span class="cell">{{ $r->region ?: '—' }}</span>
+                    <span class="cell">{{ $r->return_date?->translatedFormat('d M') ?: '—' }}</span>
+                    <span>
+                        <span class="statuspill {{ $pillClass[$r->status->value] ?? 's-lost' }}">{{ $r->status->label() }}</span>
+                        @if(!in_array($r->courier_refund_status, [\App\Enums\CourierRefundStatus::PENDING, \App\Enums\CourierRefundStatus::NOT_APPLICABLE], true))
+                            <small style="display:block;margin-top:4px">Dana: {{ $r->courier_refund_status->label() }}</small>
+                        @endif
+                    </span>
+                    <button class="detailbtn" type="button" data-detail>Detail</button>
+                </div>
+            @empty
+                <div style="padding:44px 20px;text-align:center">
+                    <p style="font-weight:700;margin:0 0 6px">Tidak ada data retur</p>
+                    <p class="sub">Coba ubah kata kunci atau filter status.</p>
+                </div>
+            @endforelse
+        </div>
+    </div>
+
+    @if($returns->hasPages())
+        <div style="margin-top:16px">{{ $returns->links() }}</div>
+    @endif
+
+    {{-- Drawer detail --}}
+    <div class="drawerwrap" id="drawerWrap" aria-hidden="true">
+        <div class="scrim" id="drawerScrim"></div>
+        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+            <div class="drawerhead">
+                <b id="drawerResi">—</b>
+                <button class="close" id="drawerClose" type="button" aria-label="Tutup detail"><x-icon name="x" class="icon-18" /></button>
+            </div>
+            <div class="drawerbody">
+                <div class="pkghead">
+                    <div>
+                        <span class="statuspill s-ship" id="drawerStatus">—</span>
+                        <h2 id="drawerTitle">—</h2>
+                        <p class="sub" id="drawerMeta">—</p>
+                    </div>
+                    <span class="brandmark"><x-icon name="box" /></span>
+                </div>
+                <ol class="timeline" id="drawerTimeline"></ol>
+                <div class="draweractions">
+                    <form id="drawerReceiveForm" method="POST" style="display:grid">
+                        @csrf
+                        <input type="hidden" name="action" value="received">
+                        <button class="primary" type="submit" onclick="return confirm('Tandai paket ini sudah diterima di gudang?')"><x-icon name="check" class="icon-16" />Tandai diterima</button>
+                    </form>
+                    <a class="secondary" id="drawerShowLink" href="#" style="text-decoration:none"><x-icon name="eye" class="icon-16" />Buka detail lengkap</a>
+                </div>
+            </div>
+        </aside>
+    </div>
 </x-layout>

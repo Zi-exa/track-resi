@@ -45,6 +45,10 @@ class ReturnImportService
                     'requires_physical_return' => $row['requires_physical_return'],
                     'courier' => $row['courier'] ?? null,
                     'return_date' => $row['return_date'],
+                    // Titik tracking terakhir yang diketahui saat impor adalah
+                    // tanggal retur itu sendiri; tanpa ini deteksi stagnan di
+                    // ReturnStatusService tidak pernah bisa terpicu.
+                    'last_tracking_update' => $row['requires_physical_return'] ? $row['return_date'] : null,
                     'region' => $row['region'] ?? null,
                     'tiktok_return_type' => $row['tiktok_return_type'] ?? null,
                     'tiktok_status' => $row['tiktok_status'] ?? null,

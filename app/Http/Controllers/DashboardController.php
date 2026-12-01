@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ReturnStatus;
 use App\Models\ReturnRecord;
+use App\Models\ScanHistory;
 use App\Services\ReturnMonitoringService;
 use Illuminate\View\View;
 
@@ -27,7 +28,9 @@ class DashboardController extends Controller
         $report = (int) ($counts[ReturnStatus::NEEDS_REPORTING->value] ?? 0);
         $investigate = (int) ($counts[ReturnStatus::UNDER_INVESTIGATION->value] ?? 0);
         $lost = (int) ($counts[ReturnStatus::LOST->value] ?? 0);
-        $unknown = (int) ($counts[ReturnStatus::UNRECOGNIZED->value] ?? 0);
+        // Resi tidak dikenali tidak pernah menjadi ReturnRecord; ia hidup
+        // sebagai baris riwayat scan, jadi hitung dari sana.
+        $unknown = ScanHistory::query()->where('result', ReturnStatus::UNRECOGNIZED->value)->count();
 
         $receiveRate = $total > 0 ? round(($received / $total) * 100, 1) : 0;
         $attention = $late + $inspect + $report;

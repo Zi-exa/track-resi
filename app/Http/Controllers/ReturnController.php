@@ -30,7 +30,12 @@ class ReturnController extends Controller
         }
 
         if ($status = $request->query('status')) {
-            $query->where('status', $status);
+            $statuses = array_filter(explode(',', (string) $status));
+            if (count($statuses) > 1) {
+                $query->whereIn('status', $statuses);
+            } else {
+                $query->where('status', $status);
+            }
         }
         if ($courier = $request->query('courier')) {
             $query->where('courier', $courier);

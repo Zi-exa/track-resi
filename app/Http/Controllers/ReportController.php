@@ -48,7 +48,7 @@ class ReportController extends Controller
             fputcsv($output, ['Nomor Resi', 'Order ID', 'Produk', 'Variasi', 'Kurir', 'Wilayah', 'Tanggal Retur', 'Status', 'Tanggal Diterima', 'Status Dana Kurir', 'Tanggal Refund', 'Tanggal Konfirmasi Tanpa Refund']);
 
             foreach ($query->cursor() as $return) {
-                fputcsv($output, [
+                fputcsv($output, $this->safeRow([
                     $return->tracking_number,
                     $return->order->order_number,
                     $return->order->product_name,
@@ -61,7 +61,7 @@ class ReportController extends Controller
                     $return->courier_refund_status->label(),
                     $return->courier_refunded_at?->format('Y-m-d H:i:s'),
                     $return->no_refund_confirmed_at?->format('Y-m-d H:i:s'),
-                ]);
+                ]));
             }
 
             fclose($output);
@@ -79,7 +79,7 @@ class ReportController extends Controller
 
         $row = 2;
         foreach ($returns as $return) {
-            $sheet->fromArray([[
+            $sheet->fromArray([$this->safeRow([
                 $return->tracking_number,
                 $return->order->order_number,
                 $return->order->product_name,
@@ -92,7 +92,7 @@ class ReportController extends Controller
                 $return->courier_refund_status->label(),
                 $return->courier_refunded_at?->format('Y-m-d H:i:s'),
                 $return->no_refund_confirmed_at?->format('Y-m-d H:i:s'),
-            ]], null, "A{$row}");
+            ])], null, "A{$row}");
             $row++;
         }
         $sheet->getStyle('A1:L1')->getFont()->setBold(true);
@@ -105,6 +105,26 @@ class ReportController extends Controller
         $spreadsheet->disconnectWorksheets();
 
         return response()->download($path, 'laporan-retur.xlsx')->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Netralkan sel teks yang diawali karakter formula (=, +, -, @) agar
+     * file ekspor tidak dieksekusi sebagai formula saat dibuka di
+     * Excel/Sheets (CSV injection). Data impor berasal dari file penjual,
+     * jadi isinya tidak bisa dipercaya mentah-mentah.
+     *
+     * @param  array<int, mixed>  $row
+     * @return array<int, mixed>
+     */
+    private function safeRow(array $row): array
+    {
+        return array_map(function ($value) {
+            if (is_string($value) && $value !== '' && str_contains('=+-@', $value[0])) {
+                return "'".$value;
+            }
+
+            return $value;
+        }, $row);
     }
 
     private function filteredQuery(Request $request): Builder

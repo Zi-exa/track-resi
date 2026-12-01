@@ -18,7 +18,14 @@ class ScanController extends Controller
             $found = ReturnRecord::query()->with('order')->find($id);
         }
 
-        return view('scan.index', ['found' => $found]);
+        $todayScans = ScanHistory::query()
+            ->with('returnRecord.order')
+            ->whereDate('scan_time', today())
+            ->latest('scan_time')
+            ->limit(10)
+            ->get();
+
+        return view('scan.index', ['found' => $found, 'todayScans' => $todayScans]);
     }
 
     public function lookup(Request $request): RedirectResponse

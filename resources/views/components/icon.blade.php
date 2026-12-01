@@ -1,0 +1,2 @@
+@props(['name', 'class' => ''])
+<svg class="icon {{ $class }}" aria-hidden="true"><use href="#i-{{ $name }}"/></svg>
