@@ -236,7 +236,8 @@
 .rtx .filteropt .icon{color:var(--muted)}
 .rtx .filteropt.active{background:rgba(194,65,12,.09);color:var(--accent-dark)}
 .rtx .filteropt.active .icon{color:var(--accent)}
-.rtx .filteropt .filtercheck{margin-left:auto;color:var(--accent)}
+.rtx .filteropt .filtercheck{margin-left:auto;color:var(--accent);visibility:hidden}
+.rtx .filteropt.active .filtercheck{visibility:visible}
 .rtx .filtertoggle-row{display:flex;justify-content:flex-end;margin-bottom:12px}
 .rtx .filtertoggle{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .rtx .filtertoggle.has-filter{background:var(--accent);border-color:var(--accent);color:#fff}

@@ -30,10 +30,10 @@
         <div class="chips filtermenu" id="returnsChips">
             <button type="button" class="chip filterbtn {{ $activeStatus !== 'all' ? 'has-filter' : '' }}" aria-haspopup="true" aria-expanded="false" title="Filter status"><x-icon name="filter" class="icon-18" /></button>
             <div class="filterpanel" role="menu">
-                <a class="filteropt {{ $activeStatus === 'all' ? 'active' : '' }}" href="{{ $chip('all') }}"><x-icon name="grid" class="icon-18" />Semua@if($activeStatus === 'all')<x-icon name="check" class="icon-16 filtercheck" />@endif</a>
-                <a class="filteropt {{ $activeStatus === 'sudah_diterima' ? 'active' : '' }}" href="{{ $chip('sudah_diterima') }}"><x-icon name="check-circle" class="icon-18" />Diterima@if($activeStatus === 'sudah_diterima')<x-icon name="check" class="icon-16 filtercheck" />@endif</a>
-                <a class="filteropt {{ $activeStatus === 'belum_diterima' ? 'active' : '' }}" href="{{ $chip('belum_diterima') }}"><x-icon name="box" class="icon-18" />Dikirim@if($activeStatus === 'belum_diterima')<x-icon name="check" class="icon-16 filtercheck" />@endif</a>
-                <a class="filteropt {{ $activeStatus === $attentionKeys ? 'active' : '' }}" href="{{ $chip($attentionKeys) }}"><x-icon name="alert" class="icon-18" />Perlu aksi@if($activeStatus === $attentionKeys)<x-icon name="check" class="icon-16 filtercheck" />@endif</a>
+                <a class="filteropt {{ $activeStatus === 'all' ? 'active' : '' }}" href="{{ $chip('all') }}"><x-icon name="grid" class="icon-18" />Semua<x-icon name="check" class="icon-16 filtercheck" /></a>
+                <a class="filteropt {{ $activeStatus === 'sudah_diterima' ? 'active' : '' }}" href="{{ $chip('sudah_diterima') }}"><x-icon name="check-circle" class="icon-18" />Diterima<x-icon name="check" class="icon-16 filtercheck" /></a>
+                <a class="filteropt {{ $activeStatus === 'belum_diterima' ? 'active' : '' }}" href="{{ $chip('belum_diterima') }}"><x-icon name="box" class="icon-18" />Dikirim<x-icon name="check" class="icon-16 filtercheck" /></a>
+                <a class="filteropt {{ $activeStatus === $attentionKeys ? 'active' : '' }}" href="{{ $chip($attentionKeys) }}"><x-icon name="alert" class="icon-18" />Perlu aksi<x-icon name="check" class="icon-16 filtercheck" /></a>
             </div>
         </div>
     </div>
