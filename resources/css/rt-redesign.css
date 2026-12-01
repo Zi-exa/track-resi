@@ -133,7 +133,7 @@
 .rtx .pagehead{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}
 .rtx .pagehead h1{font-size:28px;font-weight:500;letter-spacing:-.02em;margin:0 0 6px}
 .rtx .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.rtx .search{position:relative;flex:1;min-width:230px;color:var(--muted)}
+.rtx .search{position:relative;flex:0 1 400px;min-width:230px;color:var(--muted)}
 .rtx .search>.icon{position:absolute;left:12px;top:11px;z-index:1;width:18px;height:18px}
 .rtx .search input{width:100%;height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--text);padding:0 14px 0 40px;outline:none}
 .rtx .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -242,6 +242,7 @@
 .rtx .filtertoggle{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .rtx .filtertoggle.has-filter{background:var(--accent);border-color:var(--accent);color:#fff}
 .rtx .is-hidden{display:none!important}
+@media(max-width:420px){.rtx .search{flex:1 1 auto}}
 .rtx .field select{height:44px}
 .rtx .eyebrow{color:var(--muted);font-weight:600;letter-spacing:.01em;text-transform:none;font-size:12px}
 .rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
