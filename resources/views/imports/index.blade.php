@@ -32,9 +32,9 @@
         <article class="card panel">
             <div class="panelhead"><h2>Sebelum import</h2><span>Checklist</span></div>
             <div class="timeline-list">
-                <div class="activity"><i class="adot" style="background:#6366f1"></i><div><strong>Upload langsung</strong><p>Pilih 1 file atau 2 file A+B sekaligus, deteksi jalur otomatis.</p></div></div>
-                <div class="activity"><i class="adot" style="background:#38bdf8"></i><div><strong>Periksa preview</strong><p>ID panjang &amp; tanggal DD/MM/YYYY dinormalisasi otomatis.</p></div></div>
-                <div class="activity"><i class="adot" style="background:#10b981"></i><div><strong>Konfirmasi simpan</strong><p>Resi duplikat dilewati otomatis.</p></div></div>
+                <div class="activity"><i class="adot" style="background:#6e675c"></i><div><strong>Upload langsung</strong><p>Pilih 1 file atau 2 file A+B sekaligus, deteksi jalur otomatis.</p></div></div>
+                <div class="activity"><i class="adot" style="background:#6e675c"></i><div><strong>Periksa preview</strong><p>ID panjang &amp; tanggal DD/MM/YYYY dinormalisasi otomatis.</p></div></div>
+                <div class="activity"><i class="adot" style="background:#6e675c"></i><div><strong>Konfirmasi simpan</strong><p>Resi duplikat dilewati otomatis.</p></div></div>
             </div>
             <p class="sub" style="margin-top:16px;font-size:12px">Jalur A = menu <strong>Pesanan Dibatalkan</strong> · Jalur B = menu <strong>Barang/Dana Dikembalikan</strong> di Seller Center.</p>
         </article>
