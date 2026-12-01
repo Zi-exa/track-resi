@@ -3,7 +3,7 @@
         <div><h1>Import Data</h1><p class="sub">Tambahkan data retur dari lembar kerja TikTok Shop.</p></div>
     </div>
 
-    <div class="scan-layout">
+    <div class="scan-layout import-layout">
         <div class="card import-main">
             <form id="importForm" action="{{ route('imports.preview') }}" method="POST" enctype="multipart/form-data">
                 @csrf
