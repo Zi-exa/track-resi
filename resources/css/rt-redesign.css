@@ -175,6 +175,8 @@
 .rtx input:focus, .rtx select:focus, .rtx textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
 .rtx .check-row input{accent-color:var(--accent)}
 .rtx .source-option:has(input:checked){border-color:var(--accent);background:var(--panel2);box-shadow:0 0 0 2px rgba(194,65,12,.12)}
+.rtx .eyebrow{color:var(--muted);font-weight:600;letter-spacing:.01em;text-transform:none;font-size:12px}
+.rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
 .rtx .detailbtn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;padding:0 10px}
 .rtx .detailbtn:hover{border-color:rgba(30,27,22,.25);background:var(--panel2)}
 .rtx .scan-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
