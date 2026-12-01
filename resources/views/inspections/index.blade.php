@@ -43,7 +43,7 @@
                         <td><span class="pclamp">{{ $return->order->product_name }}</span><small>{{ $return->region ?: 'Wilayah tidak tersedia' }}</small></td>
                         <td>{{ $return->courier ?: 'Belum diketahui' }}</td>
                         <td><span class="age-pill {{ ($return->overdue_days ?? 0) > 7 ? 'age-bad' : (($return->overdue_days ?? 0) > 0 ? 'age-warn' : 'age-ok') }}">{{ $return->age_in_days }} hr</span><small>Batas {{ $return->deadline_days }} hari · lewat {{ $return->overdue_days }} hari</small></td>
-                        <td>{{ $return->last_tracking_update?->translatedFormat('d M Y, H:i') ?: 'Belum dicatat' }}</td>
+                        <td class="nw">{{ $return->last_tracking_update?->translatedFormat('d M Y, H:i') ?: 'Belum dicatat' }}</td>
                         <td><span class="badge badge-{{ $return->status->tone() }}">{{ $return->status->label() }}</span></td>
                         <td style="text-align:right"><a class="button button-secondary button-small" href="{{ route('returns.show', $return) }}">Proses</a></td>
                     </tr>

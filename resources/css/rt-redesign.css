@@ -219,6 +219,10 @@
 .rtx .bars-empty{position:absolute;inset:0 0 22px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;text-align:center;padding:0 24px}
 .rtx .import-preview-btn{width:auto;padding-left:22px;padding-right:22px}
 .rtx .button-block{border-style:dashed}
+.rtx .nw{white-space:nowrap}
+.rtx .bal{text-wrap:balance}
+.rtx .pclamp{max-width:320px}
+.rtx .filter-bar{padding:6px 2px}
 .rtx .eyebrow{color:var(--muted);font-weight:600;letter-spacing:.01em;text-transform:none;font-size:12px}
 .rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
 .rtx .detailbtn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;padding:0 10px}

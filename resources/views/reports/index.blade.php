@@ -49,9 +49,9 @@
                             <small>{{ $return->order->order_number }}</small>
                         </td>
                         <td><span class="pclamp">{{ $return->order->product_name }}</span><small>{{ $return->order->variation ?: '—' }}</small></td>
-                        <td>{{ $return->courier ?: '—' }}<small>{{ $return->region ?: 'Wilayah tidak tersedia' }}</small></td>
-                        <td>{{ $return->return_date->translatedFormat('d M Y, H:i') }}</td>
-                        <td>{{ $return->received_at?->translatedFormat('d M Y, H:i') ?: '—' }}</td>
+                        <td>{{ $return->courier ?: '—' }}<small class="bal">{{ $return->region ?: 'Wilayah tidak tersedia' }}</small></td>
+                        <td class="nw">{{ $return->return_date->translatedFormat('d M Y, H:i') }}</td>
+                        <td class="nw">{{ $return->received_at?->translatedFormat('d M Y, H:i') ?: '—' }}</td>
                         <td><span class="badge badge-{{ $return->status->tone() }}">{{ $return->status->label() }}</span></td>
                         <td><span class="badge badge-{{ $return->courier_refund_status->tone() }}">{{ $return->courier_refund_status->label() }}</span></td>
                     </tr>
