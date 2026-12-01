@@ -214,15 +214,14 @@
 .rtx .pill-row .pill-caption{text-transform:none;letter-spacing:.01em;color:var(--muted)}
 .rtx .pill-orange{background:var(--panel2);border-color:var(--line);color:var(--secondary)}
 .rtx .pill-orange i{background:var(--accent)}
-.pclamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rtx .pname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 .rtx .bars{position:relative}
 .rtx .bars-empty{position:absolute;inset:0 0 22px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;text-align:center;padding:0 24px}
 .rtx .import-preview-btn{width:auto;padding-left:22px;padding-right:22px}
 .rtx .button-block{border-style:dashed}
 .rtx .nw{white-space:nowrap}
 .rtx .bal{text-wrap:balance}
-.rtx .pclamp{max-width:320px}
+
 .rtx .filter-bar{padding:6px 2px}
 .rtx .filter-bar .field{margin-bottom:0}
 .rtx .chip{height:40px}

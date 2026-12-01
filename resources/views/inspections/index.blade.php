@@ -40,7 +40,7 @@
                 @forelse($returns as $return)
                     <tr class="{{ ($return->overdue_days ?? 0) > 7 ? 'row-urgent' : '' }}">
                         <td><a class="tracking-link" href="{{ route('returns.show', $return) }}">{{ $return->tracking_number }}</a><small>{{ $return->order->order_number }}</small></td>
-                        <td><span class="pclamp">{{ $return->order->product_name }}</span><small>{{ $return->region ?: 'Wilayah tidak tersedia' }}</small></td>
+                        <td><span title="{{ $return->order->product_name }}">{{ Str::words($return->order->product_name, 6) }}</span><small>{{ $return->region ?: 'Wilayah tidak tersedia' }}</small></td>
                         <td>{{ $return->courier ?: 'Belum diketahui' }}</td>
                         <td><span class="age-pill {{ ($return->overdue_days ?? 0) > 7 ? 'age-bad' : (($return->overdue_days ?? 0) > 0 ? 'age-warn' : 'age-ok') }}">{{ $return->age_in_days }} hr</span><small>Batas {{ $return->deadline_days }} hari · lewat {{ $return->overdue_days }} hari</small></td>
                         <td class="nw">{{ $return->last_tracking_update?->translatedFormat('d M Y, H:i') ?: 'Belum dicatat' }}</td>

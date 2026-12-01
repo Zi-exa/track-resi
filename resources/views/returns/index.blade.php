@@ -60,7 +60,7 @@
                 @endphp
                 <div class="trow" data-row='@json($rowData)'>
                     <button class="resi" type="button" data-copy="{{ $r->tracking_number }}" title="Salin resi">{{ $r->tracking_number }}</button>
-                    <div class="product"><strong>{{ $r->order?->product_name ?: '—' }}</strong><span>{{ $r->order?->order_number ?: '' }}</span></div>
+                    <div class="product"><strong title="{{ $r->order?->product_name }}">{{ Str::words($r->order?->product_name ?: '—', 6) }}</strong><span>{{ $r->order?->order_number ?: '' }}</span></div>
                     <span class="courier">{{ $r->courier ?: '—' }}</span>
                     <span class="cell">{{ $r->region ?: '—' }}</span>
                     <span class="cell">{{ $r->return_date?->translatedFormat('d M') ?: '—' }}</span>

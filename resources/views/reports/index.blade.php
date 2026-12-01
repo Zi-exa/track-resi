@@ -48,7 +48,7 @@
                             @endif
                             <small>{{ $return->order->order_number }}</small>
                         </td>
-                        <td><span class="pclamp">{{ $return->order->product_name }}</span><small>{{ $return->order->variation ?: '—' }}</small></td>
+                        <td><span title="{{ $return->order->product_name }}">{{ Str::words($return->order->product_name, 6) }}</span><small>{{ $return->order->variation ?: '—' }}</small></td>
                         <td>{{ $return->courier ?: '—' }}<small class="bal">{{ $return->region ?: 'Wilayah tidak tersedia' }}</small></td>
                         <td class="nw">{{ $return->return_date->translatedFormat('d M Y, H:i') }}</td>
                         <td class="nw">{{ $return->received_at?->translatedFormat('d M Y, H:i') ?: '—' }}</td>
