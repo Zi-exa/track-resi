@@ -68,13 +68,13 @@
         reveals.forEach(x => x.classList.add('visible'));
     }
 
-    /* ---------- Salin resi ---------- */
-    $$('[data-copy]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const v = btn.dataset.copy;
-            if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {});
-            toast('Resi disalin', v);
-        });
+    /* ---------- Salin resi (delegasi: tetap hidup sesudah baris tabel ditukar) ---------- */
+    document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-copy]');
+        if (!btn) return;
+        const v = btn.dataset.copy;
+        if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {});
+        toast('Resi disalin', v);
     });
 
     /* ---------- Drawer detail (Data Retur) ---------- */
@@ -134,16 +134,62 @@
         drawerWrap.classList.remove('open');
         drawerWrap.setAttribute('aria-hidden', 'true');
     }
-    $$('[data-detail]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const row = btn.closest('[data-row]');
-            if (!row) return;
-            try { openDrawer(JSON.parse(row.dataset.row)); } catch (e) { /* abaikan */ }
-        });
+    document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-detail]');
+        if (!btn) return;
+        const row = btn.closest('[data-row]');
+        if (!row) return;
+        try { openDrawer(JSON.parse(row.dataset.row)); } catch (err) { /* abaikan */ }
     });
     const drawerClose = $('#drawerClose'), drawerScrim = $('#drawerScrim');
     if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
     if (drawerScrim) drawerScrim.addEventListener('click', closeDrawer);
+
+    /* ---------- Data Retur: filter, cari & ganti halaman tanpa muat ulang ---------- */
+    const rowsBox = $('#rows'), chipsBox = $('#returnsChips'), pagerBox = $('#returnsPager');
+    if (rowsBox && chipsBox) {
+        const tableCard = rowsBox.closest('.tablewrap');
+        let swapping = false;
+        async function swapReturns(url, push = true) {
+            if (swapping) return;
+            swapping = true;
+            if (tableCard) tableCard.classList.add('loading');
+            try {
+                const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!res.ok) throw new Error('http ' + res.status);
+                const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                const newRows = doc.querySelector('#rows');
+                const newChips = doc.querySelector('#returnsChips');
+                const newPager = doc.querySelector('#returnsPager');
+                if (!newRows || !newChips) throw new Error('markup tidak lengkap');
+                rowsBox.innerHTML = newRows.innerHTML;
+                chipsBox.innerHTML = newChips.innerHTML;
+                if (pagerBox && newPager) pagerBox.innerHTML = newPager.innerHTML;
+                if (push) history.pushState(null, '', url);
+            } catch (err) {
+                window.location.href = url;
+            } finally {
+                swapping = false;
+                if (tableCard) tableCard.classList.remove('loading');
+            }
+        }
+        document.addEventListener('click', e => {
+            const a = e.target.closest('#returnsChips a.chip, #returnsPager a');
+            if (!a || !a.href) return;
+            e.preventDefault();
+            swapReturns(a.href);
+        });
+        const searchForm = document.querySelector('form.search');
+        if (searchForm && $('#returnSearch')) {
+            searchForm.addEventListener('submit', e => {
+                e.preventDefault();
+                const u = new URL(searchForm.action, window.location.origin);
+                new FormData(searchForm).forEach((v, k) => { if (v !== '') u.searchParams.set(k, v); });
+                swapReturns(u.toString());
+            });
+        }
+        window.addEventListener('popstate', () => swapReturns(window.location.href, false));
+    }
 
     /* ---------- Scan: overlay animasi lalu submit ---------- */
     const scanForm = $('#scanForm'), scanInput = $('#scanInput'), scanOverlay = $('#scanOverlay'), scanText = $('#scanText');

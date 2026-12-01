@@ -27,7 +27,7 @@
             <x-icon name="search" class="icon-16" />
             <input id="returnSearch" name="search" value="{{ request('search') }}" placeholder="Cari resi, produk, atau kota" aria-label="Cari data retur" autocomplete="off">
         </form>
-        <div class="chips">
+        <div class="chips" id="returnsChips">
             <a class="chip {{ $activeStatus === 'all' ? 'active' : '' }}" href="{{ $chip('all') }}">Semua</a>
             <a class="chip {{ $activeStatus === 'sudah_diterima' ? 'active' : '' }}" href="{{ $chip('sudah_diterima') }}">Diterima</a>
             <a class="chip {{ $activeStatus === 'belum_diterima' ? 'active' : '' }}" href="{{ $chip('belum_diterima') }}">Dikirim</a>
@@ -81,9 +81,7 @@
         </div>
     </div>
 
-    @if($returns->hasPages())
-        <div style="margin-top:16px">{{ $returns->links() }}</div>
-    @endif
+    <div id="returnsPager" @if($returns->hasPages()) style="margin-top:16px" @endif>{{ $returns->links() }}</div>
 
     {{-- Drawer detail --}}
     <div class="drawerwrap" id="drawerWrap" aria-hidden="true">
