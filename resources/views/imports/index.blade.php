@@ -4,7 +4,7 @@
     </div>
 
     <div class="scan-layout">
-        <div>
+        <div class="card import-main">
             <form id="importForm" action="{{ route('imports.preview') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="dropzone" id="dropzone">

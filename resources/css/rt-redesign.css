@@ -248,7 +248,9 @@
 .rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
 .rtx .detailbtn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;padding:0 10px}
 .rtx .detailbtn:hover{border-color:rgba(30,27,22,.25);background:var(--panel2)}
-.rtx .scan-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.rtx .scan-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+.rtx .import-main{padding:20px}
+.rtx .import-main .progresspanel{box-shadow:none}
 .rtx .scan-card{padding:24px}
 .rtx .scan-card h2{font-size:18px;font-weight:600;margin:0 0 8px}
 .rtx .scan-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
