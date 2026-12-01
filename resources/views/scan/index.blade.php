@@ -13,8 +13,16 @@
                 @error('tracking_number')<p style="color:#dc2626;font-size:11px;margin-top:6px">{{ $message }}</p>@enderror
                 <div class="scan-actions">
                     <button class="primary" id="scanBtn" type="submit"><x-icon name="scan" class="icon-16" />Scan / Cari Paket</button>
+                    <button class="secondary" id="cameraBtn" type="button"><x-icon name="camera" class="icon-16" />Scan pakai kamera</button>
                 </div>
             </form>
+
+            <div class="camerabox" id="cameraBox" hidden>
+                <video id="cameraVideo" playsinline muted autoplay></video>
+                <p class="camerahint">Arahkan kamera ke barcode pada label paket — nomor resi terbaca otomatis.</p>
+                <button class="secondary" id="cameraClose" type="button" style="width:100%;margin-top:10px"><x-icon name="x" class="icon-16" />Tutup kamera</button>
+            </div>
+            <p class="sub" id="cameraError" style="color:#dc2626;margin-top:8px" hidden></p>
 
             @if($found)
                 <div class="scanresult" style="position:static;transform:none;opacity:1;width:100%;margin-top:18px;border-color:#a7f3d0">

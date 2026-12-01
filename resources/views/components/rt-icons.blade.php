@@ -3,6 +3,7 @@
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
 <symbol id="i-return-package" viewBox="0 0 24 24"><path d="m4 7.5 8-4 8 4v8.8l-8 4.2-8-4.2z"/><path d="m4.4 7.7 7.6 4 7.6-4M12 11.7v8.5"/><path d="M8.2 5.4H5.5a3 3 0 0 0-3 3v.8"/><path d="m4.7 7-2.2 2.2L.3 7"/></symbol>
 <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h1.2L8.2 4.5h7.6L17.3 7h1.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.4"/></symbol>
 <symbol id="i-file-up" viewBox="0 0 24 24"><path d="M14 2.8H6.5A2.5 2.5 0 0 0 4 5.3v13.4a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5V8.8z"/><path d="M14 2.8v6h6M12 17v-5m-2 2 2-2 2 2"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24"><path d="m4 7.5 8-4 8 4v9l-8 4-8-4z"/><path d="m4.4 7.7 7.6 4 7.6-4M12 11.7v8.5M8 5.5l8 4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>

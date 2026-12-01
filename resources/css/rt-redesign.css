@@ -160,6 +160,9 @@
 .rtx .scan-card{padding:28px}
 .rtx .scan-card h2{font-size:20px;margin:0 0 8px}
 .rtx .scan-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.rtx .camerabox{margin-top:16px}
+.rtx .camerabox video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#0f172a;border-radius:14px;display:block}
+.rtx .camerahint{font-size:12.5px;color:var(--rt-muted,#64748b);margin-top:8px;text-align:center}
 .rtx .today-list{display:grid;gap:10px}
 .rtx .today-item{display:flex;align-items:center;gap:12px;padding:13px;background:#f8fafc;border-radius:12px}
 .rtx .today-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#d1fae5;color:#065f46}

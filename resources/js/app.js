@@ -158,6 +158,52 @@
         });
     }
 
+    /* ---------- Scan: kamera barcode (ZXing dimuat saat tombol ditekan) ---------- */
+    const cameraBtn = $('#cameraBtn'), cameraBox = $('#cameraBox'), cameraVideo = $('#cameraVideo'),
+        cameraClose = $('#cameraClose'), cameraError = $('#cameraError');
+    if (cameraBtn && cameraBox && cameraVideo && scanForm && scanInput) {
+        let scanControls = null, scanReader = null, camStarting = false;
+        const stopCamera = () => {
+            try { scanControls?.stop(); } catch (e) { /* abaikan */ }
+            scanControls = null;
+            cameraBox.hidden = true;
+        };
+        if (cameraClose) cameraClose.addEventListener('click', stopCamera);
+        window.addEventListener('pagehide', stopCamera);
+        cameraBtn.addEventListener('click', async () => {
+            if (scanControls) { stopCamera(); return; }
+            if (camStarting) return;
+            camStarting = true;
+            if (cameraError) cameraError.hidden = true;
+            try {
+                const { BrowserMultiFormatReader } = await import('@zxing/browser');
+                scanReader = scanReader || new BrowserMultiFormatReader();
+                cameraBox.hidden = false;
+                scanControls = await scanReader.decodeFromConstraints(
+                    { video: { facingMode: 'environment' } },
+                    cameraVideo,
+                    (result, err, controls) => {
+                        if (!result) return;
+                        const text = (result.getText() || '').trim();
+                        if (!text) return;
+                        try { controls.stop(); } catch (e) { /* abaikan */ }
+                        scanControls = null;
+                        cameraBox.hidden = true;
+                        if (navigator.vibrate) navigator.vibrate(120);
+                        scanInput.value = text;
+                        scanForm.requestSubmit();
+                    }
+                );
+            } catch (e) {
+                cameraBox.hidden = true;
+                if (cameraError) {
+                    cameraError.textContent = 'Kamera tidak bisa dibuka. Pastikan izin kamera diberikan dan halaman dibuka lewat HTTPS — atau ketik nomor resi secara manual.';
+                    cameraError.hidden = false;
+                }
+            } finally { camStarting = false; }
+        });
+    }
+
     /* ---------- Import: progress animasi lalu submit ---------- */
     const importForm = $('#importForm'), fileInput = $('#fileInput'), dropzone = $('#dropzone');
     const progressPanel = $('#progressPanel'), progressFill = $('#progressFill'), progressPct = $('#progressPct'),
