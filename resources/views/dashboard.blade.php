@@ -86,7 +86,7 @@
                 <div class="legend">
                     @foreach($distribution as $d)
                     <div class="legend-row">
-                        <span class="legend-key"><i style="background:{{ $toneColors[$d['tone']] ?? '#64748B' }}"></i>{{ $d['label'] }}</span>
+                        <span class="legend-key"><i style="background:{{ $toneColors[$d['tone']] ?? '#7A7264' }}"></i>{{ $d['label'] }}</span>
                         <b>{{ number_format($d['count']) }}</b>
                     </div>
                     @endforeach
@@ -96,6 +96,7 @@
         <article class="card panel reveal">
             <div class="panelhead"><h2>Paket diterima 7 hari terakhir</h2><span>{{ number_format($week7Total) }} paket</span></div>
             <div class="bars">
+                @if($week7Total === 0)<p class="bars-empty">Belum ada paket yang diterima dalam 7 hari terakhir.</p>@endif
                 @foreach($week7 as $i => $row)
                 <div class="barcol">
                     <div class="bar{{ $loop->last ? ' today' : '' }}" style="--h:{{ $row['diterima_pct'] }}%;--delay:{{ number_format(0.1 + $i * 0.1, 1) }}s" title="{{ $row['diterima'] }} paket"></div>

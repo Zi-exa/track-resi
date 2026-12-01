@@ -192,6 +192,33 @@
 .rtx .focus-go, .rtx .attention-list a > span:last-child{color:var(--muted)}
 .rtx .kpi-card:hover{border-color:var(--line);box-shadow:var(--shadow);transform:none}
 .rtx .distro-green{background:#4e9a6f} .rtx .distro-amber{background:#a87b2a} .rtx .distro-red{background:#c0453e} .rtx .distro-dark{background:#6e675c}
+.rtx .filter-bar{align-items:end}
+.rtx .filter-bar .button{height:39px}
+.rtx .report-filter{grid-template-columns:repeat(4,minmax(150px,1fr)) auto}
+.rtx .inspection-filter{grid-template-columns:minmax(240px,420px) auto;justify-content:start}
+.rtx .tracking-link{color:var(--text);font-family:'JetBrains Mono',monospace;font-weight:600}
+.rtx .age-bad{background:#faeeee;color:var(--rose)}
+.rtx .age-warn{background:#faf3e3;color:var(--amber)}
+.rtx .age-ok{background:var(--panel2);color:var(--secondary)}
+.rtx .kpi-pill{text-transform:none;letter-spacing:.01em;background:var(--panel2);color:var(--secondary)}
+.rtx .kpi-pill-red{background:#faeeee;color:var(--rose)}
+.rtx .kpi-ico{background:var(--panel2);color:var(--secondary)}
+.rtx .kpi-ico-green{background:var(--panel2);color:var(--green)}
+.rtx .kpi-card.kpi-alert{background:#fff;border-color:var(--line)}
+.rtx .kpi-card.kpi-alert .kpi-label{color:var(--secondary);font-weight:500}
+.rtx .kpi-card.kpi-alert>strong{color:var(--rose)}
+.rtx .kpi-card.kpi-alert .kpi-foot{color:var(--muted)}
+.rtx th{background:var(--panel2)}
+.rtx .row-urgent td{background:transparent}
+.rtx .pill-row .pill-caption{text-transform:none;letter-spacing:.01em;color:var(--muted)}
+.rtx .pill-orange{background:var(--panel2);border-color:var(--line);color:var(--secondary)}
+.rtx .pill-orange i{background:var(--accent)}
+.pclamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rtx .pname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rtx .bars{position:relative}
+.rtx .bars-empty{position:absolute;inset:0 0 22px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;text-align:center;padding:0 24px}
+.rtx .import-preview-btn{width:auto;padding-left:22px;padding-right:22px}
+.rtx .button-block{border-style:dashed}
 .rtx .eyebrow{color:var(--muted);font-weight:600;letter-spacing:.01em;text-transform:none;font-size:12px}
 .rtx .result-kicker{letter-spacing:.01em;text-transform:none;font-weight:600}
 .rtx .detailbtn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;padding:0 10px}

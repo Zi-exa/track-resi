@@ -20,7 +20,7 @@
                 @error('file')<p style="color:#dc2626;font-size:12px;margin-top:8px">{{ $message }}</p>@enderror
                 @error('files')<p style="color:#dc2626;font-size:12px;margin-top:8px">{{ $message }}</p>@enderror
                 @error('files.*')<p style="color:#dc2626;font-size:12px;margin-top:8px">{{ $message }}</p>@enderror
-                <button class="primary wide" type="submit" style="margin-top:14px">Tampilkan preview <x-icon name="arrow-right" class="icon-16" /></button>
+                <button class="primary wide import-preview-btn" type="submit" style="margin-top:14px">Tampilkan preview <x-icon name="arrow-right" class="icon-16" /></button>
             </form>
             <div class="card progresspanel" id="progressPanel">
                 <b id="progressText">Menyiapkan file…</b>
