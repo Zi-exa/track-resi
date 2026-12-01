@@ -25,8 +25,10 @@ class DatabaseSeeder extends Seeder
         // secara eksplisit di .env server.
         $adminPassword = env('ADMIN_PASSWORD');
 
+        // Jangan pakai factory di seeder: factory bergantung pada Faker
+        // (dependensi dev) sehingga seeding produksi --no-dev akan gagal.
         if (app()->environment('local') || $adminPassword) {
-            User::factory()->create([
+            User::query()->create([
                 'name' => 'Admin Emza',
                 'email' => env('ADMIN_EMAIL', 'admin@emza.test'),
                 'password' => Hash::make($adminPassword ?? 'password'),
@@ -34,9 +36,10 @@ class DatabaseSeeder extends Seeder
         }
 
         if (app()->environment('local')) {
-            User::factory()->create([
+            User::query()->create([
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'password' => Hash::make('password'),
             ]);
         }
 
