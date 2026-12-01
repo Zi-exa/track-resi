@@ -137,7 +137,7 @@
 .rtx .search>.icon{position:absolute;left:12px;top:11px;z-index:1;width:18px;height:18px}
 .rtx .search input{width:100%;height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--text);padding:0 14px 0 40px;outline:none}
 .rtx .chips{display:flex;gap:6px;flex-wrap:wrap}
-.rtx .chip{height:32px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--secondary);font-size:12px;font-weight:500;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.rtx .chip{height:32px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--secondary);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
 .rtx .chip:hover{background:var(--panel2);color:var(--text)}
 .rtx .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .rtx .chip.active:hover{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
