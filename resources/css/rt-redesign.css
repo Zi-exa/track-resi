@@ -250,7 +250,10 @@
 .rtx .detailbtn:hover{border-color:rgba(30,27,22,.25);background:var(--panel2)}
 .rtx .scan-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
 .rtx .import-main{padding:20px}
-.rtx .import-layout{grid-template-columns:1fr 1fr}
+.rtx .import-layout{grid-template-columns:1fr 1fr;align-items:stretch}
+.rtx .import-layout .panel{display:flex;flex-direction:column;height:100%}
+.rtx .import-layout .timeline-list{display:flex;flex-direction:column;gap:8px;flex:1}
+.rtx .import-layout .activity{flex:1}
 .rtx .import-main .progresspanel{box-shadow:none}
 .rtx .scan-card{padding:24px}
 .rtx .scan-card h2{font-size:18px;font-weight:600;margin:0 0 8px}
